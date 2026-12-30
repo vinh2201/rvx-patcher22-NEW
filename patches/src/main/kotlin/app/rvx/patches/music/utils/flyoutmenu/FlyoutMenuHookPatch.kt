@@ -1,0 +1,42 @@
+package app.rvx.patches.music.utils.flyoutmenu
+
+import app.revanced.patcher.patch.bytecodePatch
+import app.rvx.patches.music.utils.extension.Constants.EXTENSION_PATH
+import app.rvx.patches.music.utils.extension.sharedExtensionPatch
+import app.rvx.patches.music.utils.playbackRateBottomSheetClassMethodMatch
+import app.rvx.patches.music.utils.resourceid.sharedResourceIdPatch
+import app.rvx.util.addStaticFieldToExtension
+
+private const val EXTENSION_VIDEO_UTILS_CLASS_DESCRIPTOR =
+    "$EXTENSION_PATH/utils/VideoUtils;"
+
+val flyoutMenuHookPatch = bytecodePatch(
+    description = "flyoutMenuHookPatch",
+) {
+    dependsOn(
+        sharedExtensionPatch,
+        sharedResourceIdPatch,
+    )
+
+    apply {
+
+        playbackRateBottomSheetClassMethodMatch.method.apply {
+            val smaliInstructions =
+                """
+                    if-eqz v0, :ignore
+                    invoke-virtual {v0}, $definingClass->$name()V
+                    :ignore
+                    return-void
+                    """
+
+            addStaticFieldToExtension(
+                EXTENSION_VIDEO_UTILS_CLASS_DESCRIPTOR,
+                "showPlaybackSpeedFlyoutMenu",
+                "playbackRateBottomSheetClass",
+                definingClass,
+                smaliInstructions
+            )
+        }
+
+    }
+}
