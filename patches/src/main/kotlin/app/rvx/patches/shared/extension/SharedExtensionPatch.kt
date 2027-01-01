@@ -10,6 +10,7 @@ import app.revanced.patcher.patch.bytecodePatch
 import app.revanced.com.android.tools.smali.dexlib2.iface.value.MutableLongEncodedValue
 import app.rvx.patches.shared.extension.Constants.EXTENSION_PATCH_STATUS_CLASS_DESCRIPTOR
 import app.rvx.patches.shared.extension.Constants.EXTENSION_UTILS_CLASS_DESCRIPTOR
+import app.rvx.util.requireValidDeclaringClasses
 import app.rvx.util.returnEarly
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.immutable.value.ImmutableLongEncodedValue
@@ -32,6 +33,9 @@ fun sharedExtensionPatch(
     }
 
     afterDependents {
+        // This patch is a dependency of the others, so this runs after they made their changes.
+        requireValidDeclaringClasses()
+
         firstClassDef(EXTENSION_PATCH_STATUS_CLASS_DESCRIPTOR).methods.apply {
             find { method -> method.name == "PatchedTime" }
                 ?.replaceInstruction(

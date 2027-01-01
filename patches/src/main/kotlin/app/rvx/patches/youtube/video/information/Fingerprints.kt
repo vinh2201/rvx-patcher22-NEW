@@ -88,17 +88,6 @@ internal val BytecodePatchContext.playerControllerSetTimeReferenceMethodMatch by
     )
 }
 
-internal val BytecodePatchContext.seekRelativeMethodMatch by composingFirstMethod {
-    // returnType = "Z", ~ YouTube 19.39.39
-    // returnType = "V", YouTube 19.40.xx ~
-    exactAccessFlags(AccessFlags.PUBLIC, AccessFlags.FINAL)
-    parameterTypes("J", "L")
-    opcodes(
-        Opcode.ADD_LONG_2ADDR,
-        Opcode.INVOKE_VIRTUAL,
-    )
-}
-
 internal fun ClassDef.getSeekRelativeMethodMatch() = firstMethodComposite {
     // returnType = "Z", ~ YouTube 19.39.39
     // returnType = "V", YouTube 19.40.xx ~

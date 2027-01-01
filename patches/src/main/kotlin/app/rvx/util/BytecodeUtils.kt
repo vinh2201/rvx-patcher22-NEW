@@ -1364,3 +1364,26 @@ internal fun MutableMethod.injectLiteralInstructionBooleanCall(
 
     addInstructions(index + 1, smaliInstruction)
 }
+
+/**
+ * A method or field declared in another class than the one holding it is accepted while patching,
+ * but Android rejects the whole dex file and the app crashes on launch. Fail here instead.
+ */
+internal fun BytecodePatchContext.requireValidDeclaringClasses() {
+    val errors = mutableListOf<String>()
+
+    classDefs.forEach { classDef ->
+        if (classDef !is MutableClassDef) return@forEach
+
+        classDef.methods.filter { it.definingClass != classDef.type }.forEach {
+            errors += "${classDef.type} holds the method ${it.definingClass}->${it.name}"
+        }
+        classDef.fields.filter { it.definingClass != classDef.type }.forEach {
+            errors += "${classDef.type} holds the field ${it.definingClass}->${it.name}"
+        }
+    }
+
+    if (errors.isNotEmpty()) {
+        throw PatchException("The patched dex would be rejected by Android:\n" + errors.joinToString("\n"))
+    }
+}

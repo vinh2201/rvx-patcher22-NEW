@@ -263,8 +263,9 @@ val videoInformationPatch = bytecodePatch(
                 "seekTo",
                 "videoInformationClass"
             )
+            // The added methods are declared in the class of this method, so they must be added to that class.
             addSeekInterfaceMethods(
-                seekRelativeMethodMatch.classDef,
+                videoEndMethodMatch.classDef,
                 this,
                 seekRelativeSourceMethodName,
                 "overrideVideoTimeRelative",
